@@ -1,0 +1,107 @@
+{
+  "checkpoint_sha256": "1184160ac0694cce72d25d413f1ef7a58b0bf3dbec23fd1fdb940b656634450e",
+  "checkpoint_epoch": 199,
+  "selection_validation_accuracy": 0.961,
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1"
+  },
+  "fit": {
+    "temperature": 1.3064550210498505,
+    "validation_nll_before": 0.1560606759036114,
+    "validation_nll_after": 0.14285738097740897,
+    "gradient_abs": 1.5035711281023936e-08,
+    "fitting_seconds": 0.015185584081336856,
+    "objective": "clean_validation_nll",
+    "optimizer": "float64_LBFGS_log_temperature"
+  },
+  "metrics": {
+    "validation": {
+      "uncalibrated": {
+        "accuracy": 0.961,
+        "nll": 0.1560606759036114,
+        "ece": 0.020279517504642255,
+        "brier": 0.06503638082399252
+      },
+      "calibrated": {
+        "accuracy": 0.961,
+        "nll": 0.14285738097740897,
+        "ece": 0.007157648476021393,
+        "brier": 0.06318444839379152
+      }
+    },
+    "clean": {
+      "uncalibrated": {
+        "accuracy": 0.9504,
+        "nll": 0.1887788298010035,
+        "ece": 0.027513116035908853,
+        "brier": 0.07917640949084864
+      },
+      "calibrated": {
+        "accuracy": 0.9504,
+        "nll": 0.16912305220087884,
+        "ece": 0.01308622108983572,
+        "brier": 0.075888453512258
+      }
+    },
+    "pgd20": {
+      "uncalibrated": {
+        "accuracy": 0.0001,
+        "nll": 15.480850252647322,
+        "ece": 0.9991666926090949,
+        "brier": 1.9981912502294348
+      },
+      "calibrated": {
+        "accuracy": 0.0001,
+        "nll": 11.85024018731901,
+        "ece": 0.9987787161493024,
+        "brier": 1.9974902512033739
+      }
+    },
+    "pgd50": {
+      "uncalibrated": {
+        "accuracy": 0.0001,
+        "nll": 17.779113413146693,
+        "ece": 0.9997853465349125,
+        "brier": 1.9996059053753106
+      },
+      "calibrated": {
+        "accuracy": 0.0001,
+        "nll": 13.608819095265417,
+        "ece": 0.9996889361537589,
+        "brier": 1.9994463559508149
+      }
+    }
+  },
+  "benchmark": {
+    "clean_accuracy": 0.9504,
+    "mean_corruption_accuracy": 0.7434986666666664,
+    "pgd20_robust_accuracy": 0.0001,
+    "pgd50_robust_accuracy": 0.0001
+  },
+  "validation_collection_and_fit_seconds": 298.0602438340429,
+  "environment": {
+    "captured_at_utc": "2026-12-25T06:55:58.780506+00:00",
+    "python": "3.13.6",
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "device": "cpu",
+    "hardware": "arm64",
+    "split_file": "splits/cifar10-seed42.json",
+    "resumed": false
+  }
+}

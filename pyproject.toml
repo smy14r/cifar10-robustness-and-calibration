@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cifar10-robustness-and-calibration"
+version = "0.1.0"
+description = "A two-model CIFAR-10 study of corruption robustness, PGD and confidence calibration"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.6,<3",
+    "torchvision>=0.21,<1",
+    "numpy>=1.26,<3",
+    "matplotlib>=3.8,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+
+[project.scripts]
+train-baseline = "robust_image_classification.train:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/robust_image_classification"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

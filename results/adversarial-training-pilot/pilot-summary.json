@@ -1,0 +1,23 @@
+{
+  "scope": "adversarial_training_timing_pilot",
+  "dataset": "CIFAR10",
+  "smoke_test": false,
+  "completed_epochs": 1,
+  "planned_epochs": 200,
+  "training": {
+    "loss": 2.302852569495307,
+    "accuracy": 0.18906666666666666,
+    "num_examples": 45000,
+    "max_linf": 0.03137257695198059,
+    "seconds": 431.0080966280001
+  },
+  "validation_loss": 1.8605492492675781,
+  "validation_accuracy": 0.3104,
+  "validation_examples": 5000,
+  "validation_seconds": 1.6881768580000198,
+  "training_and_validation_seconds": 432.6962734860001,
+  "projected_training_and_validation_seconds": 86539.25469720003,
+  "projection_note": "One first-epoch estimate, including warm-up; not a runtime guarantee. Excludes setup, downloads, checkpoint I/O and repeated session startup.",
+  "model_weights_saved": false,
+  "final_benchmark": false
+}

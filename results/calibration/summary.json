@@ -1,0 +1,18 @@
+{
+  "scope": "two_method_robustness_and_clean_fixed_PGD_calibration",
+  "validation_examples_per_model": 5000,
+  "test_examples_per_scope": 10000,
+  "ece_bins": 15,
+  "brier_definition": "mean_sum_of_10_class_squared_errors",
+  "classifier_retraining": false,
+  "corruption_calibration": false,
+  "fresh_calibrated_model_PGD": false,
+  "input_archives_sha256": {
+    "baseline-results.zip": "3215dfcaf2d3ab7d5f293ee52f91571e22c74ce374366d89f07b4bd06de26a16",
+    "augmix-results.zip": "8d88e879dd7e9bb1b55fdebe403ac29b1df26d13638d8ddc37cd5d26b9363012",
+    "clean-test-results.zip": "ecf282d2e1a65b99c40ea1af75a17401cc7d31df34cf61e4b8489e6dd840b093",
+    "pgd-results.zip": "80f80583a7440fc905c84d21c92cb4b2da4c1864af02676d19903cf4fc41fb3a",
+    "corruption-results.zip": "9def8b696cc81bc35af37002cf061879c1eb467846ad28603f91b8674cdb6da1",
+    "augmix-evaluation-results.zip": "a2ffe868cd0f8ed111aa0d98cd27573bc57fb5d29ddd2bb6d8d12d7ef13bf98e"
+  }
+}

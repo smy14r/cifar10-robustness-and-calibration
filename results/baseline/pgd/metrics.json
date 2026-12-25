@@ -1,0 +1,63 @@
+{
+  "dataset": "CIFAR10",
+  "split": "test",
+  "scope": "full_test",
+  "num_examples": 10000,
+  "clean_accuracy": 0.9504,
+  "reference_clean_accuracy": 0.9504,
+  "checkpoint_sha256": "1184160ac0694cce72d25d413f1ef7a58b0bf3dbec23fd1fdb940b656634450e",
+  "checkpoint_epoch": 199,
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1"
+  },
+  "clean_reference_sha256": "e8367c476bdbdbc0a9aab780a147408fb5ac3388f79608a8ada2c32cb72117cb",
+  "threat_model": "untargeted L-infinity in raw [0, 1] pixels",
+  "attack_implementation": "native PyTorch PGD with cross-entropy ascent and random starts",
+  "robustness_rule": "Correct on clean and every observed iterate/restart; PGD50 includes PGD20 failures",
+  "attacks": {
+    "pgd20": {
+      "config": {
+        "epsilon": 0.03137254901960784,
+        "step_size": 0.00784313725490196,
+        "steps": 20,
+        "restarts": 1,
+        "seed": 0
+      },
+      "robust_accuracy": 0.0001,
+      "accuracy_drop_percentage_points": 95.03,
+      "max_linf": 0.03137257695198059,
+      "attack_success_rate_on_clean_correct": 0.9998947811447811
+    },
+    "pgd50": {
+      "config": {
+        "epsilon": 0.03137254901960784,
+        "step_size": 0.00784313725490196,
+        "steps": 50,
+        "restarts": 3,
+        "seed": 0
+      },
+      "robust_accuracy": 0.0001,
+      "accuracy_drop_percentage_points": 95.03,
+      "max_linf": 0.03137257695198059,
+      "attack_success_rate_on_clean_correct": 0.9998947811447811
+    }
+  },
+  "batch_size": 128,
+  "num_workers": 2,
+  "device": "cuda",
+  "attack_rng_device": "cuda",
+  "torch_version": "2.11.0+cu130",
+  "evaluation_seconds": 1311.0685019700002
+}

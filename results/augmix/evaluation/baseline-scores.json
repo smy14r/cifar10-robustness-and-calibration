@@ -1,0 +1,38 @@
+{
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1"
+  },
+  "checkpoint_sha256": "1184160ac0694cce72d25d413f1ef7a58b0bf3dbec23fd1fdb940b656634450e",
+  "clean_accuracy": 0.9504,
+  "mean_corruption_accuracy": 0.7434986666666664,
+  "pgd20_robust_accuracy": 0.0001,
+  "pgd50_robust_accuracy": 0.0001,
+  "pgd_configurations": {
+    "pgd20": {
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 20,
+      "restarts": 1,
+      "seed": 0
+    },
+    "pgd50": {
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 50,
+      "restarts": 3,
+      "seed": 0
+    }
+  }
+}

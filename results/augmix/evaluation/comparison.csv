@@ -1,0 +1,5 @@
+metric,baseline_accuracy,augmix_accuracy,delta_percentage_points
+clean_accuracy,0.9504,0.9522,0.18000000000000238
+mean_corruption_accuracy,0.7434986666666664,0.8677466666666667,12.424800000000024
+pgd20_robust_accuracy,0.0001,0.0004,0.030000000000000002
+pgd50_robust_accuracy,0.0001,0.0,-0.01

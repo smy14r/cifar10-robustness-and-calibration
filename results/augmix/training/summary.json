@@ -1,0 +1,7 @@
+{
+  "completed_epochs": 200,
+  "best_epoch": 191,
+  "best_validation_accuracy": 0.9592,
+  "training_and_validation_seconds": 12840.048850809993,
+  "smoke_test": false
+}

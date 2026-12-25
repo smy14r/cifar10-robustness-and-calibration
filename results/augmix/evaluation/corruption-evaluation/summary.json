@@ -1,0 +1,70 @@
+{
+  "dataset": "CIFAR10-C",
+  "num_conditions": 75,
+  "examples_per_condition": 10000,
+  "total_image_evaluations": 750000,
+  "corruptions": [
+    "gaussian_noise",
+    "shot_noise",
+    "impulse_noise",
+    "defocus_blur",
+    "glass_blur",
+    "motion_blur",
+    "zoom_blur",
+    "snow",
+    "frost",
+    "fog",
+    "brightness",
+    "contrast",
+    "elastic_transform",
+    "pixelate",
+    "jpeg_compression"
+  ],
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "clean_accuracy": 0.9522,
+  "mean_corruption_accuracy": 0.8677466666666667,
+  "accuracy_drop_percentage_points": 8.445333333333338,
+  "checkpoint_sha256": "ced45d75c671d85c4bcc117c7374863bd65c8217d0ce4352bdb2291f46087ba0",
+  "checkpoint_epoch": 191,
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1",
+    "training_method": {
+      "name": "augmix-augmentation-only",
+      "severity": 3,
+      "mixture_width": 3,
+      "chain_depth": -1,
+      "alpha": 1.0,
+      "all_ops": true,
+      "interpolation": "bilinear",
+      "loss": "cross_entropy",
+      "jsd": false
+    }
+  },
+  "device": "cuda",
+  "torch_version": "2.11.0+cu130",
+  "evaluation_seconds": 335.3689176149999,
+  "labels_sha256": "e6d972b1238665d8ef54aae5affe8e292dda1eb88a6840bf0f5988cdb649da7b",
+  "dataset_source": {
+    "url": "https://zenodo.org/api/records/2535967/files/CIFAR-10-C.tar/content",
+    "archive_md5": "56bf5dcef84df0e2308c6dcbcbbd8499",
+    "archive_size": 2918471680
+  }
+}

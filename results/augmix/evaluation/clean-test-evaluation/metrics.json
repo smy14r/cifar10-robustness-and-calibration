@@ -1,0 +1,39 @@
+{
+  "dataset": "CIFAR10",
+  "split": "test",
+  "num_examples": 10000,
+  "accuracy": 0.9522,
+  "cross_entropy": 0.17548823356628418,
+  "checkpoint_epoch": 191,
+  "validation_accuracy_at_selection": 0.9592,
+  "checkpoint_sha256": "ced45d75c671d85c4bcc117c7374863bd65c8217d0ce4352bdb2291f46087ba0",
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1",
+    "training_method": {
+      "name": "augmix-augmentation-only",
+      "severity": 3,
+      "mixture_width": 3,
+      "chain_depth": -1,
+      "alpha": 1.0,
+      "all_ops": true,
+      "interpolation": "bilinear",
+      "loss": "cross_entropy",
+      "jsd": false
+    }
+  },
+  "device": "cuda",
+  "torch_version": "2.11.0+cu130",
+  "evaluation_seconds": 7.315379851000046
+}

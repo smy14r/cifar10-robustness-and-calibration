@@ -1,0 +1,74 @@
+{
+  "dataset": "CIFAR10",
+  "split": "test",
+  "scope": "full_test",
+  "num_examples": 10000,
+  "clean_accuracy": 0.9522,
+  "reference_clean_accuracy": 0.9522,
+  "checkpoint_sha256": "ced45d75c671d85c4bcc117c7374863bd65c8217d0ce4352bdb2291f46087ba0",
+  "checkpoint_epoch": 191,
+  "protocol": {
+    "config": {
+      "epochs": 200,
+      "batch_size": 128,
+      "learning_rate": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "seed": 0,
+      "split_seed": 42,
+      "num_workers": 2
+    },
+    "dataset": "CIFAR10",
+    "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+    "model": "CifarResNet18-v1",
+    "training_method": {
+      "name": "augmix-augmentation-only",
+      "severity": 3,
+      "mixture_width": 3,
+      "chain_depth": -1,
+      "alpha": 1.0,
+      "all_ops": true,
+      "interpolation": "bilinear",
+      "loss": "cross_entropy",
+      "jsd": false
+    }
+  },
+  "clean_reference_sha256": "ab5565366f9dcb3e60301d624710ad0bd8225e434e03e52e556fc49d019e5657",
+  "threat_model": "untargeted L-infinity in raw [0, 1] pixels",
+  "attack_implementation": "native PyTorch PGD with cross-entropy ascent and random starts",
+  "robustness_rule": "Correct on clean and every observed iterate/restart; PGD50 includes PGD20 failures",
+  "attacks": {
+    "pgd20": {
+      "config": {
+        "epsilon": 0.03137254901960784,
+        "step_size": 0.00784313725490196,
+        "steps": 20,
+        "restarts": 1,
+        "seed": 0
+      },
+      "robust_accuracy": 0.0004,
+      "accuracy_drop_percentage_points": 95.18,
+      "max_linf": 0.03137257695198059,
+      "attack_success_rate_on_clean_correct": 0.9995799201848351
+    },
+    "pgd50": {
+      "config": {
+        "epsilon": 0.03137254901960784,
+        "step_size": 0.00784313725490196,
+        "steps": 50,
+        "restarts": 3,
+        "seed": 0
+      },
+      "robust_accuracy": 0.0,
+      "accuracy_drop_percentage_points": 95.22,
+      "max_linf": 0.03137257695198059,
+      "attack_success_rate_on_clean_correct": 1.0
+    }
+  },
+  "batch_size": 128,
+  "num_workers": 2,
+  "device": "cuda",
+  "attack_rng_device": "cuda",
+  "torch_version": "2.11.0+cu130",
+  "evaluation_seconds": 1347.2885556320002
+}

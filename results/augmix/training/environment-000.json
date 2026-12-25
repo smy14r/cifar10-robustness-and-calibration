@@ -1,0 +1,13 @@
+{
+  "started_at_utc": "2026-12-24T19:31:14.520864+00:00",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "numpy": "2.1.3",
+  "matplotlib": "3.10.0",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "device": "cuda",
+  "hardware": "Tesla T4",
+  "split_file": "/kaggle/working/augmix-experiment/splits/cifar10-seed42.json",
+  "resumed": false
+}

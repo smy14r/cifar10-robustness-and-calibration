@@ -1,0 +1,30 @@
+{
+  "config": {
+    "epochs": 200,
+    "batch_size": 128,
+    "learning_rate": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "seed": 0,
+    "split_seed": 42,
+    "num_workers": 2
+  },
+  "dataset": "CIFAR10",
+  "split_sha256": "7deb70297488153065659f8cfb751b2d50da505b6ce4e5485edfc25013d7259d",
+  "model": "CifarResNet18-v1",
+  "training_method": {
+    "name": "pgd10-training-timing-pilot",
+    "attack": {
+      "epsilon": 0.03137254901960784,
+      "step_size": 0.00784313725490196,
+      "steps": 10,
+      "restarts": 1,
+      "seed": 0
+    },
+    "augmentation": "standard",
+    "loss": "cross_entropy_on_adversarial_images",
+    "candidate_selection": "retain failures across observed iterates",
+    "attack_model_mode": "eval",
+    "optimizer_model_mode": "train"
+  }
+}
