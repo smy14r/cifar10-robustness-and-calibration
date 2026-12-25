@@ -22,6 +22,25 @@ See the [final report](results/calibration/final-report.md),
 [baseline](results/calibration/baseline/reliability.png) and
 [AugMix](results/calibration/augmix/reliability.png).
 
+## Technical report
+
+Read the [research-style technical report](paper/paper.pdf), with
+[LaTeX source](paper/manuscript.tex) and [references](paper/references.bib).
+It describes the completed single-seed study, not a novel defense or a
+peer-reviewed publication.
+
+To rebuild with [Tectonic](https://tectonic-typesetting.github.io/):
+
+```bash
+cd paper
+tectonic manuscript.tex
+mv manuscript.pdf paper.pdf
+```
+
+Alternatively, upload the repository contents to Overleaf and select
+`paper/manuscript.tex` as the main document; keep the existing result images
+at their relative paths. Review the draft before academic submission.
+
 ## Contents
 
 - `src/`: training, evaluation, PGD, AugMix and temperature-scaling code.
@@ -29,6 +48,7 @@ See the [final report](results/calibration/final-report.md),
 - `notebooks/`: maintained Kaggle workflows, numbered in execution order.
 - `results/`: verified training summaries, predictions, tables and plots.
 - `archives/`: compact result ZIPs and the Kaggle project-source ZIP.
+- `paper/`: technical-report manuscript, bibliography and compiled PDF.
 
 ## Setup and checks
 

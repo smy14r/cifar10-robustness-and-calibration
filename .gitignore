@@ -21,3 +21,9 @@ augmix-results.zip
 !.env.example
 .DS_Store
 *.tmp
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz

@@ -1,0 +1,371 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\graphicspath{{../results/calibration/}{results/calibration/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\textfloatsep}{10pt}
+\title{Corruption Robustness and Confidence Calibration on CIFAR-10:\\
+Baseline vs.\ Augmentation-Only AugMix}
+\author{\href{https://github.com/smy14r}{smy14r}\\
+\small Independent project technical report}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Clean classification accuracy, common-corruption robustness and confidence
+calibration measure different properties of an image classifier. This
+single-seed empirical study compares two CIFAR-adapted ResNet-18 models trained
+for 200 epochs: a standard cross-entropy baseline and an augmentation-only
+AugMix model. Both use the same 45,000/5,000 training/validation partition.
+AugMix changes clean-test accuracy from 95.04\% to 95.22\% and mean accuracy over
+75 CIFAR-10-C conditions from 74.35\% to 86.77\%, an increase of 12.4248
+percentage points. One temperature fitted on the original clean validation
+data per model reduces clean-test expected calibration error from 2.75\% to
+1.31\% for the baseline and from 2.55\% to 1.13\% for AugMix. Negative
+log-likelihood and Brier scores also decrease without changing predicted
+classes. However, cumulative PGD20 plus three-restart PGD50 accuracy is 0.01\%
+and 0.00\%, respectively, and calibrated confidence on these saved attacked
+predictions remains unreliable. These observations illustrate the separation
+between corruption robustness, clean calibration and adversarial robustness;
+they do not establish a novel defense or a general result across seeds.
+\end{abstract}
+
+\section{Introduction}
+An image classifier can be accurate on clean data yet fail when inputs are
+corrupted or deliberately perturbed. Confidence is a further dimension:
+a model can assign a high probability to an incorrect class. Evaluating only
+clean accuracy therefore leaves important behavior unmeasured.
+
+This report asks two bounded questions. First, how does augmentation-only
+AugMix affect clean accuracy and corruption accuracy under a fixed ResNet-18
+training protocol? Second, does temperature scaling fitted on clean validation
+data improve confidence on clean and previously saved PGD test predictions?
+
+The contribution is a reproducible comparison and a documented negative
+result, not a new algorithm: improved corruption accuracy and clean confidence
+coexist with near-zero accuracy under the evaluated attacks. All numerical
+claims describe the two saved models. No statistical significance or
+state-of-the-art claim is made.
+
+\section{Related Work}
+Residual networks provide the architecture used here \citep{he2015resnet}.
+Common-corruption benchmarks separate routine distribution shifts from
+worst-case perturbations \citep{hendrycks2019corruptions,cifar10c}.
+AugMix combines stochastic augmentation chains and, in its full formulation,
+consistency regularization \citep{hendrycks2019augmix}. This project uses only
+the augmentation component and ordinary cross-entropy, not the full
+three-view Jensen--Shannon-divergence objective.
+
+Temperature scaling is a post-hoc, single-parameter calibration method
+\citep{guo2017calibration}. PGD evaluates bounded adversarial perturbations and
+is associated with robust-optimization approaches \citep{madry2017pgd}.
+Here it is an evaluator of fixed models, not evidence that adversarial
+training was completed.
+
+\section{Experimental Methodology}
+\subsection{Data and Architecture}
+CIFAR-10 contains 50,000 training and 10,000 test RGB images of size
+$32\times32$ in ten classes \citep{cifar10}. A saved partition, generated with
+split seed 42, assigns 45,000 original training images to optimization and
+5,000 to validation. Both methods reuse the exact same indices. Clean testing
+uses all 10,000 official test images in dataset order.
+
+The randomly initialized ResNet-18 replaces the ImageNet stem with a
+$3\times3$, stride-one convolution and removes the initial max pooling.
+Normalization is inside the model, using channel means
+$(0.4914,0.4822,0.4465)$ and standard deviations
+$(0.2470,0.2435,0.2616)$. External input tensors remain in $[0,1]$, so attack
+bounds are expressed in raw RGB coordinates.
+
+\subsection{Training and Checkpoint Selection}
+Both methods use training seed 0, 200 epochs, batch size 128 and SGD with
+initial learning rate 0.1, momentum 0.9 and weight decay 0.0005. A cosine
+learning-rate schedule spans the original epoch budget. Both use random
+cropping with four-pixel padding and horizontal flipping. Validation uses
+tensor conversion only, without random augmentation.
+
+The AugMix model additionally uses torchvision AugMix with severity 3,
+mixture width 3, randomly sampled chain depth (\texttt{chain\_depth=-1}),
+Dirichlet/Beta parameter $\alpha=1$, all supported operations and bilinear
+interpolation. There is no consistency loss. Checkpoints are selected by
+highest clean-validation accuracy, retaining the earliest tie. Test scores
+are not used for checkpoint selection or temperature fitting.
+
+\subsection{Corruption Evaluation}
+CIFAR-10-C supplies fifteen standard corruption types, each at five
+severities \citep{cifar10c}. Each condition evaluates all 10,000 images, giving
+750,000 model evaluations per method. The reported mean is the equally
+weighted accuracy across the 75 conditions:
+\[
+ A_{\mathrm{C}}=\frac{1}{75}\sum_{c=1}^{15}\sum_{s=1}^{5} A_{c,s}.
+\]
+This is mean corruption accuracy, not normalized mean corruption error
+(mCE). The official dataset archive was checked by size and MD5; condition
+labels were checked against the clean labels.
+
+\subsection{Adversarial Evaluation}
+Native PyTorch PGD maximizes true-label cross-entropy under an untargeted
+$\ell_\infty$ threat model, with $\epsilon=8/255$, step size $2/255$, random
+initialization and clipping to $[0,1]$. PGD20 uses one restart; PGD50 uses
+three. Model weights remain fixed and batch-normalization statistics are
+frozen during attacks.
+
+Reported cumulative accuracy retains failures from PGD20 and every observed
+PGD50 iterate/restart, including initially incorrect images in the
+10,000-image denominator. Thus a clean error or any observed attack failure
+cannot later become a robust success. The implementation checked
+perturbation bounds with tolerance $10^{-6}$. Finite PGD evaluations are
+not certificates and do not rule out stronger attacks.
+
+\section{Metrics and Calibration Protocol}
+For logits $z_i\in\mathbb{R}^{10}$ and positive scalar $T$, the calibrated
+distribution is
+\[
+ p_{ik}(T)=\frac{\exp(z_{ik}/T)}
+                  {\sum_{j=1}^{10}\exp(z_{ij}/T)}.
+\]
+The original distribution corresponds to $T=1$. Each model gets one
+temperature, fitted by minimizing negative log-likelihood (NLL) on its 5,000
+clean validation predictions. Optimization uses float64 L-BFGS on $\log T$
+on CPU; no classifier parameter is optimized. Positive temperature preserves
+class ordering, which is checked for every saved record.
+
+For a scope with $n$ examples and labels $y_i$, the reported scores are
+\[
+ \mathrm{NLL}=-\frac{1}{n}\sum_i\log p_{i,y_i},\qquad
+ \mathrm{Brier}=\frac{1}{n}\sum_i\sum_{k=1}^{10}
+ \left(p_{ik}-\mathbf{1}[y_i=k]\right)^2.
+\]
+The multiclass Brier score is not divided by ten. Top-label expected
+calibration error (ECE) uses fifteen equal-width confidence bins:
+\[
+ \mathrm{ECE}=\sum_{b=1}^{15}\frac{|B_b|}{n}
+ \left|\mathrm{accuracy}(B_b)-\mathrm{confidence}(B_b)\right|.
+\]
+Bins are left-closed and right-open, except that the final bin includes 1.
+Empty bins contribute zero weight. Tables express ECE as a percentage;
+machine-readable outputs store it on the $[0,1]$ scale.
+
+Clean and PGD test logits are reused from the saved evaluation archives.
+Temperatures are never fitted on test, corruption or adversarial data. No new
+PGD attacks are generated against temperature-scaled models. Accordingly,
+adversarial confidence results concern fixed attacked predictions only.
+
+\section{Results}
+\subsection{Accuracy and Corruption Robustness}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Epoch & Clean (\%) & Corruption (\%) & PGD20 (\%) & Cumulative (\%)\\
+\midrule
+Baseline & 199 & 95.04 & 74.35 & 0.01 & 0.01\\
+AugMix & 191 & 95.22 & 86.77 & 0.04 & 0.00\\
+\bottomrule
+\end{tabular}
+\caption{Selected-model test results. Cumulative denotes PGD20 plus PGD50
+with three restarts, using the union of observed failures.}
+\label{tab:accuracy}
+\end{table}
+
+Selected validation accuracies are 96.10\% for the baseline and 95.92\% for
+AugMix; these are not clean-test scores. AugMix changes clean-test accuracy
+by $+0.18$ percentage points and mean corruption accuracy by $+12.4248$
+percentage points, calculated from the unrounded condition means.
+The clean-to-corruption accuracy drop is 20.6901 percentage points for the
+baseline and 8.4453 for AugMix.
+
+The stronger cumulative attack leaves one baseline image correct and no
+AugMix image correct. The AugMix PGD20 survivors do not survive the cumulative
+evaluation. This is a negative result for adversarial robustness, despite the
+observed improvement on common corruptions.
+
+\subsection{Validation Fitting and Clean-Test Confidence}
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Model & Temperature & Validation NLL before & Validation NLL after\\
+\midrule
+Baseline & 1.306455 & 0.156061 & 0.142857\\
+AugMix & 1.320743 & 0.150056 & 0.137110\\
+\bottomrule
+\end{tabular}
+\caption{One temperature per model, fitted on clean validation data only.}
+\label{tab:fit}
+\end{table}
+
+Both fitted temperatures exceed one and soften the distributions.
+Validation NLL decreases for both models. This is consistent with
+overconfidence in aggregate under the NLL objective, but does not establish
+that every image or confidence bin improves.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrrr}
+\toprule
+Model & State & Clean NLL & ECE (\%) & Brier\\
+\midrule
+Baseline & Original & 0.188779 & 2.7513 & 0.079176\\
+Baseline & Calibrated & 0.169123 & 1.3086 & 0.075888\\
+AugMix & Original & 0.175488 & 2.5506 & 0.075810\\
+AugMix & Calibrated & 0.157804 & 1.1281 & 0.072550\\
+\bottomrule
+\end{tabular}
+\caption{Clean-test confidence metrics on the same 10,000 examples.
+Every class prediction and accuracy is unchanged by calibration.}
+\label{tab:clean}
+\end{table}
+
+All three clean confidence metrics decrease in this run. Temperature scaling
+does not add correct classifications: baseline accuracy remains 95.04\%
+and AugMix accuracy remains 95.22\%. Improved validation NLL does not in
+general guarantee improved test ECE or Brier; those changes are observed
+outcomes here, not properties assumed by the fitting procedure.
+
+\subsection{Confidence on Saved Adversarial Predictions}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lllrrr}
+\toprule
+Model & Scope & State & NLL & ECE (\%) & Brier\\
+\midrule
+Baseline & PGD20 & Original & 15.480850 & 99.9167 & 1.998191\\
+Baseline & PGD20 & Calibrated & 11.850240 & 99.8779 & 1.997490\\
+Baseline & Cumulative & Original & 17.779113 & 99.9785 & 1.999606\\
+Baseline & Cumulative & Calibrated & 13.608819 & 99.9689 & 1.999446\\
+AugMix & PGD20 & Original & 18.094101 & 99.9572 & 1.998994\\
+AugMix & PGD20 & Calibrated & 13.700193 & 99.9385 & 1.998687\\
+AugMix & Cumulative & Original & 20.672150 & 99.9949 & 1.999850\\
+AugMix & Cumulative & Calibrated & 15.651957 & 99.9917 & 1.999789\\
+\bottomrule
+\end{tabular}
+\caption{Post-hoc confidence on saved attacks from uncalibrated models.
+These are not freshly attacked temperature-scaled models.}
+\label{tab:pgd}
+\end{table}
+
+Although adversarial NLL decreases, ECE remains approximately 100\% and Brier
+remains close to its maximum of two. Most predictions are incorrect and very
+confident. Lower NLL alone therefore does not indicate useful adversarial
+confidence or restored robustness.
+
+\subsection{Reliability Diagrams}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{baseline/reliability.png}
+\caption{Baseline reliability diagrams for validation, clean testing, PGD20
+and cumulative PGD. The dashed diagonal denotes equal bin accuracy and
+confidence. Each panel uses the same fifteen-bin definition.}
+\label{fig:baseline}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{augmix/reliability.png}
+\caption{AugMix reliability diagrams with the same conventions as
+Figure~\ref{fig:baseline}. Orange denotes calibrated predictions.}
+\label{fig:augmix}
+\end{figure}
+
+Empty bins are omitted, and occupied bins can contain very different numbers
+of images. Sparse-bin fluctuations are especially visible in the attack
+panels. These curves should be interpreted with the sample-weighted ECE
+values, not as equally weighted evidence from every plotted point.
+The clean diagrams broadly reflect the aggregate confidence improvement;
+the attack diagrams do not support reliable adversarial confidence.
+
+\section{Discussion and Limitations}
+\textbf{Different evaluation targets.}
+AugMix's corruption improvement and temperature scaling's clean-confidence
+improvement address different properties. Neither observation implies
+resistance to bounded worst-case perturbations. This report provides a
+concrete illustration for two checkpoints rather than a proof that the
+properties are always independent.
+
+\textbf{Single-seed evidence.}
+There is one completed training seed per method, one dataset and one
+architecture. No multi-seed confidence intervals, significance tests or
+claims of broad superiority are justified. The clean accuracy difference is
+small relative to the unknown run-to-run variation.
+
+\textbf{Validation reuse.}
+The same validation set selected checkpoints and fitted temperatures.
+Although test data did not fit either choice, an independently held-out
+calibration partition would better separate selection and calibration.
+
+\textbf{Fixed attacks and missing raw data.}
+Temperature scaling preserves class ordering but can change attack gradients.
+Fresh attacks would be required to evaluate the scaled models themselves.
+Raw adversarial pixels and per-image corruption logits were not retained;
+saved records cannot independently recheck pixel bounds or measure corruption
+calibration. No independent attack suite was run.
+
+\textbf{Scope.}
+The project uses augmentation-only AugMix, not the original complete training
+objective. Full adversarial training, abstention and repeated-seed experiments
+are not part of the completed comparison. Their absence should not be
+interpreted as evidence about their effectiveness.
+
+\section{Reproducibility and Research Status}
+The repository contains source code, the exact split, maintained Kaggle
+notebooks, training summaries, saved validation/clean/PGD logits,
+75-condition corruption tables, calibration scores and figures. Original
+model backups are separate release assets rather than regular Git files.
+Checkpoint and split SHA256 identities link the stages. Numerical result
+verification recomputes confidence metrics, confirms class invariance,
+checks cumulative attack masks and verifies the generated comparison report.
+
+Training and original benchmark evaluation used Kaggle; validation inference
+and temperature fitting were performed locally on CPU without retraining.
+Runtime and device records are included with the results. The saved code and
+configuration permit reproduction, but exact numerical equality across
+software/hardware environments is not promised.
+
+For reproduction, use the root README's setup and notebook sequence.
+The manuscript source references the existing reliability figures directly.
+Within the repository, \texttt{results/calibration/scores.csv} contains
+unrounded metrics and \texttt{results/calibration/final-report.md} contains
+the complete comparison. Tests are synthetic/behavioral checks; their
+accuracy values are not substitutes for the real CIFAR-10 evaluations.
+
+\textbf{Research status and assistance.}
+This is an independent empirical technical report, not a peer-reviewed
+publication. Established methods are cited rather than presented as new.
+AI assistance was used in developing project materials and drafting the
+manuscript; it does not supply additional experimental evidence. The project
+owner should review the text and citations before submission or distribution.
+
+\section{Conclusion}
+In this controlled single-seed comparison, augmentation-only AugMix improves
+mean CIFAR-10-C accuracy substantially while maintaining similar clean
+accuracy. A validation-fitted scalar temperature improves the observed
+clean NLL, ECE and Brier scores without changing classes. However, evaluated
+PGD attacks leave essentially no robust accuracy, and calibrated confidence
+on those saved attacks remains highly unreliable. The defensible conclusion
+is limited but useful: corruption robustness and clean calibration gains
+must not be treated as evidence of adversarial robustness.
+
+\section*{Code and Data Availability}
+Project: \url{https://github.com/smy14r/cifar10-robustness-and-calibration}.
+CIFAR-10 and CIFAR-10-C remain subject to their providers' terms.
+Project code is MIT licensed. This report does not redistribute the datasets.
+
+\begingroup
+\small
+\bibliographystyle{plainnat}
+\IfFileExists{references.bib}
+  {\bibliography{references}}
+  {\bibliography{paper/references}}
+\endgroup
+\end{document}

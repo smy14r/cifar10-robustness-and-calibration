@@ -6,7 +6,8 @@ Commit the project files from this root; do not create a nested repository.
 ## GitHub repository
 
 The repository files include the main README, MIT license, source code, tests,
-eight maintained notebooks, verified results and compact archives.
+eight maintained notebooks, verified results, compact archives and the
+technical report in `paper/` (PDF, LaTeX source and bibliography).
 
 The `.gitignore` excludes `release-assets/`, model checkpoints, datasets and
 local environments. Do not upload `release-assets/` through GitHub's regular
